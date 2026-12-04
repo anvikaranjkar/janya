@@ -1,0 +1,47 @@
+OPTIONAL PRIVATE GITHUB USAGE STATS
+
+The study site works without analytics configuration. No stats have been connected or collected merely by downloading this package. Student progress still saves locally; this feature sends only usage counters.
+
+1. CREATE THE PRIVATE STATS REPOSITORY
+
+Create a NEW PRIVATE GitHub repository, e.g. enterprise-friends-stats. Initialize it with a README. Upload the contents of private-stats-repository/ to its ROOT, including .github/workflows/update-stats.yml. Do not put the whole template inside another folder. If using Finder, Command+Shift+. shows the .github folder. If the upload screen does not retain it, use GitHub Add file -> Create new file and enter .github/workflows/update-stats.yml as the filename, then paste the supplied workflow text.
+
+This repository must stay private and must not be linked to Vercel or GitHub Pages. Your public website source can remain in its existing repository. Hidden filenames do not make public files secret.
+
+2. CREATE A NARROW GITHUB TOKEN
+
+In GitHub Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens, create a token restricted to ONLY the private stats repository. Set Repository permissions -> Contents to Read and write. Choose an expiry and note when it expires. Do not grant access to all repositories. Copy the token directly into Vercel in step 3; never paste it into chat, code, GitHub files or the website.
+
+3. ADD VERCEL ENVIRONMENT VARIABLES
+
+In the FRIENDS website's Vercel project -> Settings -> Environment Variables, add these for PRODUCTION:
+
+USAGE_ENABLED = true
+GH_USAGE_REPO = YOUR-GITHUB-USERNAME/enterprise-friends-stats
+GH_USAGE_TOKEN = the fine-grained token from step 2 (mark as sensitive)
+USAGE_SITE_ORIGIN = https://YOUR-FRIENDS-SITE.vercel.app
+USAGE_HASH_SECRET = a new random secret at least 32 characters long (mark as sensitive)
+
+Use only the origin, with no trailing slash, page path or #fragment. If you use a custom domain, use that exact origin and share that URL. A password manager can generate USAGE_HASH_SECRET. These variables are read only by the server function, not the browser. Do not add NEXT_PUBLIC_ or VITE_ prefixes. The existing Supabase project is not needed.
+
+4. DEPLOY THE UPDATED FRIENDS WEBSITE
+
+Upload the updated website source, including api/usage.js, usage-core.js and usage.js, to the FRIENDS website repository. On Vercel use Framework Preset Other, the repository root, and no build command. Do not configure it as an external static upload that drops the api folder. Redeploy after adding the environment variables. Preview deployments do not collect usage; production does.
+
+5. VERIFY AND READ THE REPORT
+
+Visit the deployed friends site in a normal browser for a minute, then hide the tab. A Usage statistics disclosure should appear in the footer when configuration is ready. A sessions/*.json file should appear in the PRIVATE stats repo. Then open that repo -> Actions -> Update private usage report -> Run workflow. Open USAGE.md or stats.json when it finishes. The hourly schedule keeps them updated. Check the Actions log if it fails; expired tokens or a branch rule that blocks writes must be fixed in GitHub. The server refuses to write to a repository that is public.
+
+WHAT THE METRICS MEAN
+
+- Unique browsers: estimated devices/browser profiles, not named people. Clearing site data or changing browser creates a new identifier.
+- Visits: page loads. Reloading starts another visit. Section changes count as section views.
+- Active time: visible, focused time, stopping after 90 seconds without activity. It is not proof of study. Hidden or unfocused tabs do not accrue time. Closing offline or blocking requests may lose the latest unsaved interval.
+- Sections: Notes, Spreadsheets and Part B. No note text, formulas, answers or task scores are sent.
+- Own visits: included unless you turn usage statistics off in the footer. Global Privacy Control, Do Not Track and the opt-out are respected.
+- Coverage: collection begins after setup and deployment. Earlier visits cannot be recovered.
+- Updates: snapshots roughly every 10 minutes and on hiding/leaving. Reports hourly or manually through Actions. GitHub schedules can be delayed or disabled by GitHub; inspect the last successful workflow time.
+
+This deliberately uses GitHub as a low-volume store for a small study group. Each successful snapshot is a commit. GitHub has content-generation and API limits, so it is not suitable for a busy public service. If collection fails, practice and browser saving still work. If the site grows beyond a small group, move collection into a database and keep GitHub only for report exports.
+
+Secrets belong in Vercel environment settings. Keep the statistics repository private. Making it public would expose already committed records; the server's public-repository check cannot undo that history.

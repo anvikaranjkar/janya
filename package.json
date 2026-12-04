@@ -1,1 +1,11 @@
-{"name":"enterprise-friends-practice","version":"1.1.0","private":true,"scripts":{"test":"node tests.cjs"}}
+{
+  "name": "enterprise-friends-practice",
+  "version": "1.2.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests.cjs && node tests-usage.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
