@@ -1,4 +1,6 @@
-ENTERPRISE PRACTICE — FRIENDS VERSION
+ENTERPRISE PRACTICE — FRIENDS VERSION 1.1.0
+
+Refined typography, navigation, reading tables and practice layouts. Existing browser-saved work uses the same storage key.
 
 A separate basic website containing only:
 - The same 10 focused Part A and Part B notes.
